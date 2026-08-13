@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bpmbi-web-config
+data:
+  ALLOWED_HOSTS: www.example.com,example.com
+  CSRF_TRUSTED_ORIGINS: https://www.example.com,https://example.com
+  CANONICAL_HOST: www.example.com
+  PUBLIC_HOSTS: www.example.com,example.com
+  WAGTAILADMIN_BASE_URL: https://www.example.com

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block content %}
+<article class="page-hero wrap">
+  <p class="eyebrow">Keep in touch</p>
+  <h1>{{ page.title }}</h1>
+  {% if page.intro %}<p class="lede">{{ page.intro }}</p>{% endif %}
+</article>
+
+<section class="wrap contact-grid">
+  <div class="contact-facts">
+    <p><strong>Phone</strong><br><a href="tel:+18503919956">{{ company_phone }}</a></p>
+    <p><strong>Studio</strong><br>{{ company_address }}</p>
+    <p><strong>Email</strong><br><a href="mailto:{{ company_email }}">{{ company_email }}</a></p>
+    <div class="prose">{{ page.body|richtext }}</div>
+  </div>
+  <form class="contact-form" method="post" novalidate>
+    {% csrf_token %}
+    {{ form.website }}
+    <label>
+      Name
+      {{ form.name }}
+      {{ form.name.errors }}
+    </label>
+    <label>
+      Email
+      {{ form.email }}
+      {{ form.email.errors }}
+    </label>
+    <label>
+      Phone <span class="optional">(optional)</span>
+      {{ form.phone }}
+    </label>
+    <label>
+      Message
+      {{ form.message }}
+      {{ form.message.errors }}
+    </label>
+    {{ form.non_field_errors }}
+    <button class="btn" type="submit">Send message</button>
+  </form>
+</section>
+{% endblock %}

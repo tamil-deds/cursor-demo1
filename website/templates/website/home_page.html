@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block content %}
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Tallahassee · nationwide</p>
+    <h1>{{ page.hero_heading }}</h1>
+    <div class="lede">{{ page.hero_subheading|richtext }}</div>
+    <a class="btn" href="{{ page.hero_cta_url }}">{{ page.hero_cta_label }}</a>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>{{ page.offerings_heading }}</h2>
+    <div class="section-intro">{{ page.offerings_intro|richtext }}</div>
+    <div class="card-grid">
+      {% for item in offering_pages %}
+        <a class="card" href="{{ item.url }}">
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.intro }}</p>
+          <span class="more">See more</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="band band-sand">
+  <div class="wrap">
+    <h2>{{ page.alliances_heading }}</h2>
+    <div class="section-intro">{{ page.alliances_intro|richtext }}</div>
+    <div class="card-grid three">
+      {% for item in alliance_pages %}
+        <a class="card" href="{{ item.url }}">
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.intro }}</p>
+          <span class="more">See more</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>{{ page.solutions_heading }}</h2>
+    <div class="chip-grid">
+      {% for item in solution_pages %}
+        <a class="chip" href="{{ item.url }}">{{ item.title }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="band band-navy">
+  <div class="wrap split">
+    <div>
+      <h2>{{ page.clients_heading }}</h2>
+      <p>We work with operators who need data platforms that survive contact with production.</p>
+    </div>
+    <a class="btn btn-light" href="/our-clients/">See our clients</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block content %}
+<article class="page-hero wrap">
+  <p class="eyebrow">BPM BI</p>
+  <h1>{{ page.title }}</h1>
+  {% if page.intro %}<p class="lede">{{ page.intro }}</p>{% endif %}
+</article>
+{% if page.body %}
+  <article class="prose wrap">{{ page.body|richtext }}</article>
+{% endif %}
+<section class="band">
+  <div class="wrap card-grid">
+    {% for item in child_pages %}
+      <a class="card" href="{{ item.url }}">
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.intro }}</p>
+        <span class="more">See more</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

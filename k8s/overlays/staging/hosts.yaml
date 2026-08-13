@@ -1,0 +1,39 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+spec:
+  tls:
+    - hosts:
+        - staging.bpmbi.com
+      secretName: bpmbi-tls
+  rules:
+    - host: staging.bpmbi.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 80
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: bpmbi-tls
+spec:
+  dnsNames:
+    - staging.bpmbi.com
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bpmbi-web-config
+data:
+  ALLOWED_HOSTS: staging.bpmbi.com
+  CSRF_TRUSTED_ORIGINS: https://staging.bpmbi.com
+  CANONICAL_HOST: staging.bpmbi.com
+  PUBLIC_HOSTS: staging.bpmbi.com
+  WAGTAILADMIN_BASE_URL: https://staging.bpmbi.com
