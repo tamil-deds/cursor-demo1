@@ -1,0 +1,51 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+spec:
+  tls:
+    - hosts:
+        - www.bpmbi.com
+        - bpmbi.com
+      secretName: bpmbi-tls
+  rules:
+    - host: www.bpmbi.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 80
+    - host: bpmbi.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 80
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: bpmbi-tls
+spec:
+  dnsNames:
+    - www.bpmbi.com
+    - bpmbi.com
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bpmbi-web-config
+data:
+  ALLOWED_HOSTS: www.bpmbi.com,bpmbi.com
+  CSRF_TRUSTED_ORIGINS: https://www.bpmbi.com,https://bpmbi.com
+  CANONICAL_HOST: www.bpmbi.com
+  PUBLIC_HOSTS: www.bpmbi.com,bpmbi.com
+  WAGTAILADMIN_BASE_URL: https://www.bpmbi.com

@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: bpmbi-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bpmbi-web
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: bpmbi-web
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      initContainers:
+        - name: wait-postgres
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z bpmbi-pg-rw 5432; do echo waiting for postgres; sleep 2; done"]
+        - name: wait-minio
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z minio 9000; do echo waiting for minio; sleep 2; done"]
+      containers:
+        - name: web
+          image: bpmbi-web:latest
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - secretRef:
+                name: bpmbi-web
+            - configMapRef:
+                name: bpmbi-web-config
+          env:
+            - name: DJANGO_ENV
+              value: prod
+            - name: DJANGO_SETTINGS_MODULE
+              value: config.settings.prod
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: bpmbi-pg-app
+                  key: uri
+            - name: S3_ENDPOINT
+              value: http://minio:9000
+            - name: S3_BUCKET
+              value: bpmbi-media
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            failureThreshold: 36
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: true
+            runAsUser: 10001
