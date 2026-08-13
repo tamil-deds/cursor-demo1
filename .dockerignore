@@ -5,7 +5,8 @@ __pycache__
 .pytest_cache
 .coverage
 htmlcov
-media
+/static
+/media
 .env
 *.md
 docs
